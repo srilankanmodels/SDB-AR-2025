@@ -47,7 +47,7 @@ const DEFAULT_BRANDING: BrandingConfig = {
   boardroomLeadershipImage: "/src/assets/full team/sdb_bod_2025_web.jpg",
   logoImage: "/src/assets/images/sdb_logo_transparent.png",
   coverImage: "",
-  coverVideo: "https://yaefjxsrsyrrrxwkmslq.supabase.co/storage/v1/object/public/sdb%20bank/mainvideo.mp4",
+  coverVideo: "/assets/videos/mainvideo.mp4",
   chairpersonImage: "https://yaefjxsrsyrrrxwkmslq.supabase.co/storage/v1/object/public/sdb%20bank/chairperson%20potrait/EUK05956.png",
   ceoImage: "https://yaefjxsrsyrrrxwkmslq.supabase.co/storage/v1/object/public/sdb%20bank/images/Kapila%20Ariyaratne.png",
   boardImages: {

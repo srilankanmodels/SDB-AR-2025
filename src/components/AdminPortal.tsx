@@ -45,7 +45,7 @@ const PRESET_IMAGES = {
     { label: "Original Asset", url: "/src/assets/images/boardroom_leadership_1783367647402.jpg" }
   ],
   coverVideo: [
-    { label: "Supabase Database Storage (mainvideo.mp4)", url: "https://yaefjxsrsyrrrxwkmslq.supabase.co/storage/v1/object/public/sdb%20bank/mainvideo.mp4" }
+    { label: "Local Video Asset (mainvideo.mp4)", url: "/assets/videos/mainvideo.mp4" }
   ],
   coverImage: [
     { label: "Published Handcrafted Cover", url: "/src/assets/annual_report_images/theme/cover_handcrafted.png" },
@@ -85,7 +85,7 @@ const DEFAULT_BRANDING: BrandingConfig = {
   boardroomLeadershipImage: "/src/assets/full team/sdb_bod_2025_web.jpg",
   logoImage: "/src/assets/images/sdb_logo_transparent.png",
   coverImage: "/src/assets/annual_report_images/theme/cover_handcrafted.png",
-  coverVideo: "https://yaefjxsrsyrrrxwkmslq.supabase.co/storage/v1/object/public/sdb%20bank/mainvideo.mp4",
+  coverVideo: "/assets/videos/mainvideo.mp4",
   chairpersonImage: "https://yaefjxsrsyrrrxwkmslq.supabase.co/storage/v1/object/public/sdb%20bank/chairperson%20potrait/EUK05956.png",
   ceoImage: "https://yaefjxsrsyrrrxwkmslq.supabase.co/storage/v1/object/public/sdb%20bank/images/Kapila%20Ariyaratne.png",
   boardImages: {

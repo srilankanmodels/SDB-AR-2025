@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import {
   ArrowRight, Search, Sparkles, HeartHandshake, TrendingUp, ShieldCheck,
@@ -8,6 +8,7 @@ import {
 import SDBLogo from "./SDBLogo";
 import { useBranding } from "./BrandingContext";
 import NavbarShader from "./NavbarShader";
+import mainVideoAsset from "../assets/videos/mainvideo.mp4";
 
 interface ThemeCoverProps {
   onExplore: () => void;
@@ -24,8 +25,19 @@ export default function ThemeCover({
 }: ThemeCoverProps) {
   const { branding } = useBranding();
   const coverImg = branding.coverImage || "/src/assets/annual_report_images/theme/cover_handcrafted.png";
-  const coverVideo = branding.coverVideo || "https://yaefjxsrsyrrrxwkmslq.supabase.co/storage/v1/object/public/sdb%20bank/mainvideo.mp4";
+  // Directly use the local main video asset without database dependency
+  const coverVideo = mainVideoAsset || "/assets/videos/mainvideo.mp4";
   const [showThemeModal, setShowThemeModal] = useState(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    if (videoRef.current) {
+      videoRef.current.muted = true;
+      videoRef.current.play().catch(() => {
+        // Handle autoplay policy gracefully
+      });
+    }
+  }, []);
 
   const handleJump = (sectionId: string, subtab?: string) => {
     if (onNavigateSection) {
@@ -77,6 +89,7 @@ export default function ThemeCover({
       {/* Cinematic Ambient Animated Background Video on Clean Pure White Canvas - Left Aligned */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none z-0 flex items-center justify-center lg:justify-start pl-0 lg:pl-8">
         <video
+          ref={videoRef}
           src={coverVideo}
           poster={coverImg}
           autoPlay
@@ -84,7 +97,11 @@ export default function ThemeCover({
           muted
           playsInline
           className="h-full w-full lg:w-auto max-h-[115vh] object-contain object-center lg:object-left mix-blend-multiply opacity-90 lg:opacity-100 filter contrast-105"
-        />
+        >
+          <source src={coverVideo} type="video/mp4" />
+          <source src="/assets/videos/mainvideo.mp4" type="video/mp4" />
+          <source src="/src/assets/main video/mainvideo.mp4" type="video/mp4" />
+        </video>
         {/* Soft pure white gradient vignette on the right to ensure crisp text contrast for right column */}
         <div className="absolute inset-y-0 right-0 bg-gradient-to-l from-white via-white/85 to-transparent lg:w-7/12 pointer-events-none" />
         <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-white via-white/50 to-transparent pointer-events-none" />
