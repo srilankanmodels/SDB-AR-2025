@@ -1,12 +1,12 @@
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
- * SDB Bank Logo Component - Pure Vector SVG & Dynamic Brand Typography
- * Uses branding parameters: logoTextSDB, logoTextBank, logoColor, logoTextColorBank
+ * SDB Bank Logo Component - Official Transparent Brand Logo
+ * Statically loads the transparent logo without database dependency
  */
 
 import { useState } from "react";
-import { useBranding } from "./BrandingContext";
+import sdbLogoTransparent from "../assets/images/sdb_logo_transparent.png";
 
 interface SDBLogoProps {
   className?: string;
@@ -15,38 +15,24 @@ interface SDBLogoProps {
 }
 
 export default function SDBLogo({ className = "h-9", iconOnly = false, inverted = false }: SDBLogoProps) {
-  const { branding } = useBranding();
-  const [imgError, setImgError] = useState(false);
+  const [imgFallbackLevel, setImgFallbackLevel] = useState(0);
 
-  const logoTextSDB = branding?.logoTextSDB || "SDB";
-  const logoTextBank = branding?.logoTextBank || "bank";
-  const logoColor = inverted ? "#FFFFFF" : (branding?.logoColor || "#2B80C5");
-  const logoTextColorBank = inverted ? "#F1F5F9" : (branding?.logoTextColorBank || "#4D4D4F");
-
-  // Determine official logo source
-  const officialLogo = iconOnly 
-    ? "/assets/images/sdb_bank_icon.png" 
-    : "/assets/images/sdb_bank_logo.png";
+  // Directly use the official transparent logo (static local asset, no database dependency)
+  const primaryLogo = sdbLogoTransparent || "/src/assets/images/sdb_logo_transparent.png";
+  const fallbackLogo = "/src/assets/images/sdb_logo_transparent.png";
 
   const activeSrc = iconOnly 
-    ? (branding?.logoIcon || officialLogo)
-    : (branding?.logoImage || officialLogo);
+    ? "/assets/images/sdb_bank_icon.png" 
+    : (imgFallbackLevel === 0 ? primaryLogo : (imgFallbackLevel === 1 ? fallbackLogo : null));
 
   // Render official image logo by default
-  if (!imgError && activeSrc) {
+  if (activeSrc) {
     return (
       <div className={`inline-flex items-center select-none ${className}`}>
         <img
           src={activeSrc}
-          srcSet={
-            activeSrc === "/assets/images/sdb_bank_logo.png"
-              ? "/assets/images/sdb_bank_logo.png 1x, /assets/images/sdb_bank_logo@2x.png 2x, /assets/images/sdb_bank_logo@3x.png 3x"
-              : activeSrc === "/assets/images/sdb_bank_icon.png"
-              ? "/assets/images/sdb_bank_icon.png 1x, /assets/images/sdb_bank_icon@2x.png 2x"
-              : undefined
-          }
           alt="SANASA Development Bank PLC - SDB bank"
-          onError={() => setImgError(true)}
+          onError={() => setImgFallbackLevel(prev => prev + 1)}
           className={`h-full w-auto object-contain max-w-full transition-all duration-300 ${
             inverted ? "brightness-0 invert drop-shadow-[0_2px_8px_rgba(255,255,255,0.3)]" : ""
           }`}
@@ -55,6 +41,12 @@ export default function SDBLogo({ className = "h-9", iconOnly = false, inverted 
       </div>
     );
   }
+
+  // Fallback vector SVG if image fails
+  const logoTextSDB = "SDB";
+  const logoTextBank = "bank";
+  const logoColor = inverted ? "#FFFFFF" : "#2B80C5";
+  const logoTextColorBank = inverted ? "#F1F5F9" : "#4D4D4F";
 
   return (
     <div className={`inline-flex items-center gap-2.5 select-none ${className}`}>
