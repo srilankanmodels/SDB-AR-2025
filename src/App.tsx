@@ -104,9 +104,29 @@ function AppContent() {
         e.preventDefault();
         setShowSearchModal((prev) => !prev);
       }
+      // Discreet shortcut: Ctrl+Shift+A / Cmd+Shift+A to toggle Admin Console
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "a") {
+        e.preventDefault();
+        setShowAdmin((prev) => !prev);
+      }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
+  // Listen for #admin or ?admin=true to access admin portal discreetly
+  useEffect(() => {
+    const checkAdminQuery = () => {
+      if (
+        window.location.hash.toLowerCase() === "#admin" ||
+        new URLSearchParams(window.location.search).get("admin") === "true"
+      ) {
+        setShowAdmin(true);
+      }
+    };
+    checkAdminQuery();
+    window.addEventListener("hashchange", checkAdminQuery);
+    return () => window.removeEventListener("hashchange", checkAdminQuery);
   }, []);
 
   // Reading mask mouse position tracking
@@ -152,7 +172,14 @@ function AppContent() {
   if (showAdmin) {
     return (
       <div id="sdb-app-wrapper" className="min-h-screen bg-gradient-to-br from-sdb-cream via-sdb-cream to-sdb-cream-dark text-[#1A1230] selection:bg-sdb-purple/20 selection:text-sdb-purple font-sans antialiased overflow-x-hidden p-4 md:p-8 flex flex-col justify-center">
-        <AdminPortal onBack={() => setShowAdmin(false)} />
+        <AdminPortal
+          onBack={() => {
+            setShowAdmin(false);
+            if (window.location.hash.toLowerCase() === "#admin") {
+              window.history.replaceState(null, "", window.location.pathname + window.location.search);
+            }
+          }}
+        />
       </div>
     );
   }
@@ -266,12 +293,6 @@ function AppContent() {
                   <p className="text-center md:text-right font-mono text-[10px] text-slate-500">
                     SANASA Development Bank PLC &bull; Integrated Annual Report 2025 &bull; Colombo Stock Exchange (CSE: SDB.N0000)
                   </p>
-                  <button
-                    onClick={() => setShowAdmin(true)}
-                    className="inline-flex items-center space-x-1 hover:text-sdb-purple transition-colors bg-slate-100 border border-slate-200 hover:border-sdb-purple/20 px-2.5 py-0.5 rounded-full font-mono text-[9px] font-bold cursor-pointer"
-                  >
-                    <span>ADMIN</span>
-                  </button>
                 </div>
               </div>
             </footer>
