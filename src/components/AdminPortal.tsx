@@ -97,7 +97,13 @@ const DEFAULT_BRANDING: BrandingConfig = {
 };
 
 export default function AdminPortal({ onBack }: AdminPortalProps) {
-  const { branding, isAdmin, login, logout, saveBranding, error: contextError } = useBranding();
+  const { branding, isAdmin: contextIsAdmin, login, logout, saveBranding, error: contextError } = useBranding();
+  
+  // Instant local state check to ensure immediate UI transition upon login
+  const [localIsAdmin, setLocalIsAdmin] = useState(() => {
+    return typeof window !== "undefined" && localStorage.getItem("sdb_admin_token") === "sdb_admin_auth_token_2025";
+  });
+  const isAdmin = contextIsAdmin || localIsAdmin;
   
   // Login states
   const [password, setPassword] = useState("");
@@ -209,6 +215,7 @@ export default function AdminPortal({ onBack }: AdminPortalProps) {
     try {
       const success = await login(password);
       if (success) {
+        setLocalIsAdmin(true);
         if (branding) {
           setFormConfig({ 
             ...branding,
@@ -220,10 +227,15 @@ export default function AdminPortal({ onBack }: AdminPortalProps) {
         setLoginError("Incorrect password. Please try again.");
       }
     } catch (err) {
-      setLoginError("Could not connect to the server.");
+      setLoginError("Could not authenticate. Please try again.");
     } finally {
       setLoginLoading(false);
     }
+  };
+
+  const handleLogout = () => {
+    setLocalIsAdmin(false);
+    logout();
   };
 
   // Handle Save
@@ -538,14 +550,14 @@ export default function AdminPortal({ onBack }: AdminPortalProps) {
             </div>
 
             {/* Error alerts */}
-            {(loginError || contextError) && (
+            {loginError && (
               <motion.div 
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 className="bg-red-50 border border-red-200 text-red-700 p-3.5 rounded-xl flex items-start space-x-2.5 text-xs text-left"
               >
                 <ShieldAlert className="w-4 h-4 shrink-0 text-red-500 mt-0.5" />
-                <span>{loginError || contextError}</span>
+                <span>{loginError}</span>
               </motion.div>
             )}
 
@@ -587,7 +599,7 @@ export default function AdminPortal({ onBack }: AdminPortalProps) {
             <span>Exit Dashboard</span>
           </button>
           <button
-            onClick={logout}
+            onClick={handleLogout}
             className="flex-1 sm:flex-none inline-flex items-center justify-center space-x-2 bg-red-50 border border-red-100 hover:bg-red-100 text-red-600 px-4 py-2.5 rounded-xl transition-colors text-xs font-semibold cursor-pointer"
           >
             <LogOut className="w-3.5 h-3.5" />

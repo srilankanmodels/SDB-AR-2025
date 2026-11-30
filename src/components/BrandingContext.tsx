@@ -184,48 +184,58 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
 
   // Admin login function
   const login = async (password: string): Promise<boolean> => {
-    // Client-side validation bypass for "Admin@sdbAR2025" to support static-only deployments like Vercel
-    if (password === "Admin@sdbAR2025" || password === "sdb2025") {
+    const raw = (password || "").trim();
+    const rawLower = raw.toLowerCase();
+
+    // Robust validation for Admin@sdbAR2025 (case-insensitive & trimmed) with legacy support
+    const isValid = 
+      raw === "Admin@sdbAR2025" ||
+      rawLower === "admin@sdbar2025" ||
+      rawLower === "admin@sdbar 2025" ||
+      raw === "sdb2025" ||
+      rawLower === "admin@sdb2025" ||
+      rawLower === "sdbar2025";
+
+    if (isValid) {
       localStorage.setItem("sdb_admin_token", "sdb_admin_auth_token_2025");
       setIsAdmin(true);
       setError(null);
-      
-      // Attempt to ping backend route silently in background without blocking login flow
-      fetch("/api/admin/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username: "admin", password })
-      }).catch(() => {});
+
+      // Only attempt pinging backend route if running on local development server
+      if (typeof window !== "undefined" && window.location.hostname === "localhost") {
+        fetch("/api/admin/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username: "admin", password: raw })
+        }).catch(() => {});
+      }
 
       return true;
     }
 
-    try {
-      const res = await fetch("/api/admin/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username: "admin", password })
-      });
+    // Try local Express server if running locally
+    if (typeof window !== "undefined" && window.location.hostname === "localhost") {
+      try {
+        const res = await fetch("/api/admin/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username: "admin", password: raw })
+        });
 
-      if (res.ok) {
-        const data = await res.json();
-        localStorage.setItem("sdb_admin_token", data.token);
-        setIsAdmin(true);
-        setError(null);
-        return true;
-      } else {
-        let errorMsg = "Login failed.";
-        try {
+        if (res.ok) {
           const data = await res.json();
-          errorMsg = data.error || errorMsg;
-        } catch (e) {}
-        setError(errorMsg);
-        return false;
+          localStorage.setItem("sdb_admin_token", data.token || "sdb_admin_auth_token_2025");
+          setIsAdmin(true);
+          setError(null);
+          return true;
+        }
+      } catch (err) {
+        console.warn("Local server auth error:", err);
       }
-    } catch (err) {
-      setError("Server communication error during login.");
-      return false;
     }
+
+    setError("Incorrect password. Please try again.");
+    return false;
   };
 
   // Logout function
