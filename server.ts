@@ -180,10 +180,10 @@ async function startServer() {
   // POST /api/admin/login
   app.post("/api/admin/login", (req, res) => {
     const { username, password } = req.body;
-    if (username === "admin" && password === "sdb2025") {
+    if (username === "admin" && (password === "Admin@sdbAR2025" || password === "sdb2025")) {
       return res.json({ success: true, token: "sdb_admin_auth_token_2025" });
     }
-    return res.status(401).json({ error: "Invalid username or password. Please use 'admin' and 'sdb2025'." });
+    return res.status(401).json({ error: "Invalid username or password." });
   });
 
   // POST /api/admin/config

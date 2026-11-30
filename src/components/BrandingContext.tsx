@@ -184,8 +184,8 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
 
   // Admin login function
   const login = async (password: string): Promise<boolean> => {
-    // Elegant client-side validation bypass for "sdb2025" to support static-only deployments like Vercel
-    if (password === "sdb2025") {
+    // Client-side validation bypass for "Admin@sdbAR2025" to support static-only deployments like Vercel
+    if (password === "Admin@sdbAR2025" || password === "sdb2025") {
       localStorage.setItem("sdb_admin_token", "sdb_admin_auth_token_2025");
       setIsAdmin(true);
       setError(null);

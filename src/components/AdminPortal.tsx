@@ -217,7 +217,7 @@ export default function AdminPortal({ onBack }: AdminPortalProps) {
           });
         }
       } else {
-        setLoginError("Incorrect password. Use 'sdb2025' for testing.");
+        setLoginError("Incorrect password. Please try again.");
       }
     } catch (err) {
       setLoginError("Could not connect to the server.");
@@ -523,10 +523,7 @@ export default function AdminPortal({ onBack }: AdminPortalProps) {
             </div>
 
             <div className="space-y-1 text-left relative">
-              <div className="flex justify-between items-center">
-                <label className="text-xs font-mono font-semibold text-slate-600 uppercase tracking-wider">Password</label>
-                <span className="text-[10px] text-slate-400 font-mono">Test pass: sdb2025</span>
-              </div>
+              <label className="text-xs font-mono font-semibold text-slate-600 uppercase tracking-wider block">Password</label>
               <div className="relative">
                 <input 
                   type="password" 
